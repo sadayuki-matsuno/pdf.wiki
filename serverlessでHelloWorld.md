@@ -1,4 +1,4 @@
-# 20150113_serverlessでHelloWorld
+# serverlessでHelloWorld
 
 参考
 
@@ -16,7 +16,7 @@ Github : [serverless/serverless](https://github.com/serverless/serverless)
 $ npm install serverless -g
 ```
 
-* プロジェクト作成
+### プロジェクト作成
 
 ```bash:console
 $ matsunosadayuki@mac % serverless project create
@@ -51,7 +51,7 @@ Serverless: Successfully created project: helloworldNymaM7ye
 - IAM Instance Profile
 - Cloudformation Stack
 
-* module作成
+### module作成
 
 ```bash:console
 $ cd helloworldNymaM7ye
@@ -65,7 +65,7 @@ greetings@0.0.1 $HOME/helloworldNymaM7ye/back/modules/greetings
 Serverless: Successfully created new serverless module "greetings" with its first function "hello"
 ```
 
-* deploy 
+### deploy 
 
 ```bash:console
 $ serverless function deploy
@@ -73,7 +73,7 @@ $ serverless function deploy
 Serverless: Successfully deployed functions in "development" to the following regions: ap-northeast-1
 ```
 
-* set endpoint
+### set endpoint
 
 ```bash:console
 $ serverless endpoint deploy
@@ -81,20 +81,21 @@ $ serverless endpoint deploy
 Serverless: Deploying endpoints in "development" to the following regions: ap-northeast-1
 Serverless: Successfully deployed endpoints in "development" to the following regions:
 Serverless: ap-northeast-1 ------------------------
-Serverless:   GET - https://88kzy3jl65.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello
+Serverless:   GET - https://++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello
 ```
 
-* API test
+### API test
 
 ```bash:console
-https://88kzy3jl65.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello
+https://++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello
 
 {"message":"Your Serverless function ran successfully!"}
 ```
 
-* S3のバケット一覧取得
+### S3のバケット一覧取得
 
-lambdaにs3閲覧用のポリシーを付与する。
+* lambdaにs3閲覧用のポリシーを付与する。
+* lambdaファンクションを以下のように編集
 
 ```js
 $ vim $PROJECT_HOME/back/modules/greetings/lib/index.js
@@ -126,3 +127,98 @@ module.exports.respond = function(event, cb) {
 ```
 
 jsはやはり非同期処理が面倒なので、きちんとコールバックを考えて実装する必要がある。
+
+* https://++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/helloにアクセス
+
+### CORS対応
+
+このまま、サイト側でAjaxを叩いても、CORSでデータが取得できなくなっている。
+したがって、プラグインを利用してCORS対策を行わなければならない。
+
+参考
+[joostfarla/serverless-cors-plugin](https://github.com/joostfarla/serverless-cors-plugin)
+
+公式でも利用を推奨している上記のプラグインを使用する。
+
+* ダウンロード
+
+```bash
+$ cd $PROJECT_ROOT/plugins
+$ npm install --save serverless-cors-plugin
+```
+
+* プラグイン使用の設定
+
+```json
+$ vim $PROJECT_ROOT/s-project.json
+
+"plugins": [
+  {
+    "path": "serverless-cors-plugin"
+  }
+]
+```
+
+* 対象ファンクション（モジュール）の設定
+
+```json
+$ vim $PROJECT_ROOT/back/modules/greetings/hello/s-function.json
+
+"custom": {
+  "cors": {
+    "allowOrigin": "*",
+    "allowHeaders": ["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key"]
+  }
+}
+```
+
+* 設定反映
+```bash
+$ serverless function deploy
+$ serverless endpoint deploy
+```
+
+* 設定確認
+
+`API Gateway -> resource -> hello -> option`が作成されていればOK`
+
+* サイトのhtmlを以下のように編集
+
+```html
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script src="http://code.jquery.com/jquery-1.8.2.min.js"></script>
+<script>
+var open = {}
+$.ajax({
+  type: 'GET',
+  contentType: 'application/json',
+  url: 'https://88kzy3jl65.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello',
+  dataType: 'json',
+  success: function(data) {
+    console.log("success!");
+    Object.keys(data).forEach(function(key) {
+      var value = this[key]
+      console.log(value.Name.toString())
+      $p = $('<p>').text(value.Name.toString());
+      $('div').append($p);
+    }, data);
+    open = data
+  },
+  error:function() {
+    console.log("failure");
+  }
+});
+</script>
+</head>
+<body>
+  <h1>
+    hello world in pdf
+  </h1>
+  <div>
+  </div>
+</body>
+```
+
+これでデータの一覧（S3バケット一覧）が表示される。
