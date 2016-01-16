@@ -222,3 +222,69 @@ $.ajax({
 ```
 
 これでデータの一覧（S3バケット一覧）が表示される。
+
+
+## POST function作成
+
+* 既存モジュールにファンクション作成
+
+```bash
+$ sls function create -m greetings -f  postex
+```
+
+* 対象ファンクションの設定
+
+```json
+$ vim $PROJECT_ROOT/back/modules/greetings/hello/s-function.json
+
+"method": "POST", 
+..............
+
+"custom": {
+  "cors": {
+    "allowOrigin": "*",
+    "allowHeaders": ["Content-Type", "X-Amz-Date", "Authorization", "X-Api-Key"]
+  }
+}
+```
+
+CORS対応と、メソッドの変更
+
+* post.js作成
+
+参考
+
+[Question: CRUD Best practices](https://github.com/serverless/serverless/issues/398)
+
+```js
+$ vim $PROJECT_HOME/back/modules/greetings/lib/post.js
+
+module.exports.retrieve = function(event, cb) {
+  var response = {
+    users: "retrieve records from database" //just an example response
+  };
+  return cb(null, response);
+};
+```
+
+* handler.js書き換え
+
+```js
+$ vim $PROJECT_HOME/back/modules/greetings/postex/handler.js
+
+var lib = require('../lib/post.js');
+
+module.exports.handler = function(event, context) {
+  lib.retrieve(event, function(error, response) {
+    return context.done(error, response);
+  });
+};
+```
+
+* deploy
+```bash
+$ sls function deploy # select postex
+$ sls endpoint deploy # select postex
+
+ https://++++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/postex
+```
