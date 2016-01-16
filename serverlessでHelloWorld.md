@@ -260,12 +260,12 @@ CORS対応と、メソッドの変更
 $ vim $PROJECT_HOME/back/modules/greetings/lib/post.js
 
 module.exports.retrieve = function(event, cb) {
-  var response = {
-    users: "retrieve records from database" //just an example response
-  };
+  var response = event
   return cb(null, response);
 };
 ```
+
+送られてきたjsonをそのまま返すだけ
 
 * handler.js書き換え
 
