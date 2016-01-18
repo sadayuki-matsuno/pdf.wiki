@@ -12,20 +12,18 @@
 
 [AWS Cognito（2）JavaScriptによるクライアントの実装](http://tech.blog.surbiton.jp/aws_cognito_2_javascript_client/)
 
-[Cognitoで未認証ユーザーと認証ユーザー(Facebook)でそれぞれAWSリソースを操作してみる](http://qiita.com/hmuronaka/items/982b08081c9b6fb99346)
+[Cognitoで未認証ユーザーと認証ユーザー(Facebook)でそれぞれAWSリソースを操作してみる](http://qiita.com/toshihirock/items/d0a16ac245ac4fd5ab45)
 
+[iOS Facebookアカウントを使ってCognitoでAWSヘアクセス!!](http://qiita.com/hmuronaka/items/982b08081c9b6fb99346)
 
 
 AWSのリソースアクセスに認証をかけたくて、なおかつAWS以外の外部のサービスに頼りたくなくて、cognitoを利用する。
 
 - やりたいこと
  - facebook認証確認
- - facebook tokenをlambdaへ送信
- - lambdaでfacebookのvalidation
  - cognitoでfacebook認証
- - localstrageのkeyに使用するユーザ一意のHash値を生成して、cognitoIDとクライアントに送信する
+ - cognitoIDとによるアクセス可能なS３オブジェクト切り分け
  - トークンを利用してS3アクセス
- - [Feature] ユーザごとにアクセスするS3を分ける
 
 ## Cognito設定
 
@@ -124,3 +122,40 @@ AWSのリソースアクセスに認証をかけたくて、なおかつAWS以�
 <div id="status">
 </div>
 ```
+
+## cognitoでfacebook認証
+
+* 認証済みユーザのポリシー変更
+
+```json
+{
+    "Version": "2012-10-17",
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "mobileanalytics:PutEvents",
+                "cognito-sync:*",
+                "cognito-identity:*"
+            ],
+            "Resource": [
+                "*"
+            ]
+        },
+        {
+            "Effect": "Allow",
+            "Action": [
+                "s3:GetObject",
+                "s3:PutObject"
+            ],
+            "Resource": [
+                "arn:aws:s3:::YOUR_BUCKETNAME/${cognito-identity.amazonaws.com:sub}",
+                "arn:aws:s3:::YOUR_BUCKETNAME/${cognito-identity.amazonaws.com:sub}/*"
+            ]
+        }
+    ]
+}
+```
+
+必要なければ上側の同期処理のポリシーは削除してOK
+
