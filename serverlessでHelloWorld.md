@@ -109,7 +109,7 @@ module.exports.respond = function(event, cb) {
   var AWS = require("aws-sdk");
   AWS.config.region = "ap-northeast-1";
   var s3 = new AWS.S3({ apiVersion: '2006-03-01' });
-  var bucketName = 'matsuno-serverless'
+  var bucketName = 'YOUR_BUCKETNAME'
 
   var params = {Bucket: bucketName};
   s3.listObjects(params, function(err, data) {
@@ -195,7 +195,7 @@ var open = {}
 $.ajax({
   type: 'GET',
   contentType: 'application/json',
-  url: 'https://88kzy3jl65.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello',
+  url: 'https://+++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/hello',
   dataType: 'json',
   success: function(data) {
     console.log("success!");
@@ -220,6 +220,7 @@ $.ajax({
   <div>
   </div>
 </body>
+</html>
 ```
 
 これでデータの一覧（S3バケット一覧）が表示される。
@@ -289,3 +290,44 @@ $ sls endpoint deploy # select postex
 
  https://++++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/postex
 ```
+
+* サイトのhtmlを以下のように編集
+
+```html
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<script src="https://code.jquery.com/jquery-1.8.2.min.js"></script>
+<body>
+  <script>
+    $.ajax({
+    type: 'POST',
+    contentType: 'application/x-www-form-urlencoded',
+    url: 'https://88kzy3jl65.execute-api.ap-northeast-1.amazonaws.com/development/greetings/postex',
+    dataType: 'json',
+    data: JSON.stringify({ "key" : "value" }),
+    success: function(response) {
+      console.log("success!");
+      Object.keys(response).forEach(function(key) {
+        console.dir("key")
+        console.dir(key)
+        console.dir("response")
+        console.dir(response)
+        var value = this[key];
+        console.log(value.Name);
+        $p = $('<p>').text(value.Name);
+        $('div').append($p);
+      }, response);
+      open = response
+    },
+    error:function() {
+      console.log("failure");
+    }
+  });
+  </script>
+</body>
+</html>
+```
+
+
+OK
