@@ -92,7 +92,7 @@ https://++++++++.execute-api.ap-northeast-1.amazonaws.com/development/greetings/
 {"message":"Your Serverless function ran successfully!"}
 ```
 
-### S3のバケット一覧取得
+### S3のobject一覧取得
 
 * lambdaにs3閲覧用のポリシーを付与する。
 * lambdaファンクションを以下のように編集
@@ -109,19 +109,20 @@ module.exports.respond = function(event, cb) {
   var AWS = require("aws-sdk");
   AWS.config.region = "ap-northeast-1";
   var s3 = new AWS.S3({ apiVersion: '2006-03-01' });
+  var bucketName = 'matsuno-serverless'
 
-  var lambdaMsg
-  var bucket = {};
-  s3.listBuckets(function(err, data) {
-    if (err) { console.log("Error:", err); }
+  var params = {Bucket: bucketName};
+  s3.listObjects(params, function(err, data) {
+    if (err) console.log(err, err.stack); // an error occurred
     else {
-      for (var index in data.Buckets) {
-        bucket[index] = data.Buckets[index];
-        console.log("Bucket: ", bucket[index].Name, ' : ', bucket[index].CreationDate);
+      contents = data['Contents']
+      var response = {}
+      for (var i = 0; i < contents.length; i++) {
+        response[i] = {}
+        response[i]['Name'] = contents[i]['Key'];
       }
+      return cb(null, response);
     }
-    var response = bucket;
-    return cb(null, response);
   });
 };
 ```
