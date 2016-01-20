@@ -145,19 +145,28 @@ AWSのリソースアクセスに認証をかけたくて、なおかつAWS以�
         {
             "Effect": "Allow",
             "Action": [
-                "s3:GetObject",
-                "s3:PutObject"
+                "s3:ListBucket",
+                "s3:GetObject"
             ],
-            "Resource": [
-                "arn:aws:s3:::YOUR_BUCKETNAME/${cognito-identity.amazonaws.com:sub}",
-                "arn:aws:s3:::YOUR_BUCKETNAME/${cognito-identity.amazonaws.com:sub}/*"
-            ]
+            "Resource": "arn:aws:s3:::YOUR_BUCKETNAME",
+            "Condition": {
+                "StringLike": {
+                    "s3:prefix": "${cognito-identity.amazonaws.com:sub}*"
+                }
+            }
         }
     ]
 }
 ```
 
 必要なければ上側の同期処理のポリシーは削除してOK
+
+`ListListBucket`は`arn`でバケットを指定しなくてはいけない。（Objectの指定はできない）
+
+したがって、フォルダ単位でアクセス制御するには、Conditionを使う必要がある。
+
+[creating IAM policy for Amazon S3](http://stackoverflow.com/questions/10528195/creating-iam-policy-for-amazon-s3)
+
 
 * S3バケット作成
 
