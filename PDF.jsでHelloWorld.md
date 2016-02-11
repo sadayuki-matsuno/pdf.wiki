@@ -1,6 +1,12 @@
 # PDF.jsでHelloWorld
 
-参考
+## はじめに
+
+PDFを表示するのには、やはり今はやりのPDF.jsを使うほかない。
+
+ということできちんと動くのか確認してみる
+
+## 参考
 
 - [スライド共有サービス sharedoc を作りました](http://blog.onk.ninja/2015/12/02/release-sharedoc)
 - [pdf.jsを使いブラウザで見られるPDFスライド表示ツールを作った](http://efcl.info/2014/10/07/pdf-presentation/)
