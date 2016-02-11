@@ -15,4 +15,5 @@ PDFを表示するのには、やはり今はやりのPDF.jsを使うほかな�
 - [pdf.js gh-pages](https://github.com/mozilla/pdf.js/tree/gh-pages/web)
 - [pdf.js prenext](http://mozilla.github.io/pdf.js/examples/learning/prevnext.html)
 - [PDF Reader in JavaScript](https://www.javascripting.com/view/pdf-js)
+- [react-pdf](https://github.com/nnarhinen/react-pdf)
 
