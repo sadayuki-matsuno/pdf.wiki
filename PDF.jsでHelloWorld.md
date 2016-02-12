@@ -16,4 +16,4 @@ PDFを表示するのには、やはり今はやりのPDF.jsを使うほかな�
 - [pdf.js prenext](http://mozilla.github.io/pdf.js/examples/learning/prevnext.html)
 - [PDF Reader in JavaScript](https://www.javascripting.com/view/pdf-js)
 - [react-pdf](https://github.com/nnarhinen/react-pdf)
-
+- [react-cavas](https://github.com/Flipboard/react-canvas)
